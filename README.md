@@ -20,7 +20,6 @@ content/content.js      ALL content: edit this file
 assets/css/style.css    Styles; brand colours and fonts are tokens at the top
 assets/js/app.js        Rendering, language switch, filters
 assets/img/favicon.svg  Browser tab icon
-images/placeholders/    Sample artwork; delete once real work is in
 images/projects/        Put real project images here, one folder per project
 add-project.cmd         Drag a folder of project files onto it to add a project
 publish.cmd             Double-click to publish your changes
@@ -90,7 +89,7 @@ Add a block to `"categories"` with a `slug`, a `label` and a `description`. A ca
 
 - [ ] Confirm the name. The logo says **MAFOS**; change `site.name` if that is wrong.
 - [ ] Real WhatsApp number (country code, no `+` or spaces), email and Instagram in `site.contact`.
-- [ ] Replace the 8 sample projects with real work and delete `images/placeholders/`.
+- [x] Replace the sample projects with real work.
 - [ ] Check the package prices in `"packages"`. Delete the whole list to hide the section.
 - [ ] Check the city ("Tiranë / Tirana") in `text`.
 - [ ] Optional: the header wordmark is typeset in Archivo Expanded to match the logo. To use the real logo file, export it as SVG into `assets/img/` and swap the `.brand` contents in both HTML files for an `<img>`.
