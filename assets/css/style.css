@@ -1173,10 +1173,10 @@ html.lightbox-open {
   display: grid;
   justify-items: start;
   gap: 20px;
-  padding: clamp(64px, 12vw, 160px) 0;
+  padding-block: clamp(64px, 12vw, 160px);
 }
 
-.missing-code {
+.missing .missing-code {
   font-size: clamp(96px, 18vw, 220px);
   font-weight: 900;
   font-stretch: 125%;
