@@ -93,6 +93,22 @@ Add a block to `"categories"` with a `slug`, a `label` and a `description`. A ca
 - [x] Packages show "Contact us for pricing" instead of prices (text: `packages.price` in `content.js`). Delete the whole `"packages"` list to hide the section.
 - [ ] Check the city ("Tiranë / Tirana") in `text`.
 - [ ] Optional: the header wordmark is typeset in Archivo Expanded to match the logo. To use the real logo file, export it as SVG into `assets/img/` and swap the `.brand` contents in both HTML files for an `<img>`.
+- [ ] Add your real email to `site.contact.email` (an address you control, such as your new Gmail), and to the privacy policy if you change how you are contacted.
+- [ ] Once the business is registered, add your business name, NIPT and address to section 1 of `privacy.html`.
+- [ ] Keep written consent (a model release) from every person who appears in portfolio photos, such as the models on the magazine covers.
+
+## Privacy, cookies and security
+
+The site is built so that it needs **no cookie banner**: it sets no cookies, has no forms and loads nothing from other companies until a visitor chooses to.
+
+- **Fonts are served from this site** (`assets/fonts/`, Archivo under the SIL Open Font License in `assets/fonts/OFL.txt`). Never add Google Fonts, Google Analytics, a Facebook pixel or any other third-party script: each one sends visitor data abroad and would require a consent banner.
+- **YouTube and Vimeo videos load only after a click**, behind a notice that says the provider will receive the visitor’s data.
+- **The one thing stored in the browser** is the language choice (`mafos:lang`). It is strictly necessary, so it needs no consent; the privacy policy explains it.
+- **`privacy.html`** is the privacy policy in English and Albanian. Update it, and its date, whenever you add a new service (analytics, a contact form, a newsletter).
+- **`404.html`** is shown, with a real 404 status, for any address that does not exist.
+- **`_headers`** sets the security headers on Cloudflare, including a Content-Security-Policy that blocks scripts from anywhere but this site. If you ever add an outside service, it must be allowed there too. The hash in it belongs to the one-line script at the top of `404.html`: if you change that line, recompute the hash.
+- **`robots.txt`** and a **sitemap** (built on every publish by `scripts/build-sitemap.js` from `site.url` in `content.js`) help search engines find every project.
+- **Contact channels left empty** in `site.contact` are hidden everywhere. The email is empty until you have a real address you control.
 
 ## Publishing (automatic, free)
 
