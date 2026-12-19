@@ -107,6 +107,71 @@
     return `https://wa.me/${state.content.site.contact.whatsapp}?text=${encodeURIComponent(message)}`;
   }
 
+  // The clean public address of a project, used for sharing.
+  function shareUrl(project) {
+    const base = state.content.site.url;
+    const path = `project?p=${encodeURIComponent(project.slug)}`;
+    return base ? `${base.replace(/\/$/, "")}/${path}` : location.href;
+  }
+
+  // Phones get the system share sheet; computers get WhatsApp + copy link.
+  const canNativeShare = () => Boolean(navigator.share) && window.matchMedia("(pointer: coarse)").matches;
+
+  // Copies straight away while the click still counts as the visitor's action
+  // (works everywhere, also from disk). The clipboard API is the backup: some
+  // browsers leave it waiting on a permission prompt, so it gets a time limit.
+  function copyText(text) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.className = "offscreen";
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      /* fall through to the clipboard API */
+    }
+    area.remove();
+    if (ok || !navigator.clipboard) return Promise.resolve(ok);
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 1500));
+    return Promise.race([navigator.clipboard.writeText(text).then(() => true, () => false), timeout]);
+  }
+
+  const WHATSAPP_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.2L2.6 21.4l4.7-1.2A9.4 9.4 0 1 0 12 2.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path fill="currentColor" d="M9.1 7.4c-.2 0-.6.1-.9.4-.3.3-1.1 1-1.1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.4 2.5 1 3 .8 3.5.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4l-2-1c-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.8-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.3c-.2-.6-.5-.5-.7-.5h-.5z"/>
+  </svg>`;
+
+  /* ---------- Floating WhatsApp button (every page) ---------- */
+  function createWhatsappFloat() {
+    if (!state.content.site.contact.whatsapp || $(".wa-float")) return;
+    const button = document.createElement("a");
+    button.className = "wa-float";
+    button.target = "_blank";
+    button.rel = "noopener";
+    button.dataset.link = "whatsapp";
+    button.dataset.i18nAria = "whatsapp.float";
+    button.innerHTML = WHATSAPP_ICON;
+    document.body.append(button);
+  }
+
+  // The button steps aside while a section that already has a WhatsApp button
+  // (contact, project call-to-action) or the footer is on screen.
+  let floatWatcher = null;
+  function watchWhatsappFloat() {
+    const button = $(".wa-float");
+    if (!button || !("IntersectionObserver" in window)) return;
+    floatWatcher?.disconnect();
+    const visible = new Set();
+    floatWatcher = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
+      button.classList.toggle("is-away", visible.size > 0);
+    });
+    $$("#contact, .project-cta, .site-footer").forEach((el) => floatWatcher.observe(el));
+  }
+
   /* ---------- Content checks (shown in the browser console) ---------- */
   function checkContent(content) {
     const categories = new Set(content.categories.map((c) => c.slug));
@@ -280,6 +345,8 @@
     const highlights = pick(project.highlights) || [];
     const next = nextProject(project);
     document.title = `${title} — ${brandTitle()}`;
+    const float = $(".wa-float");
+    if (float && !float.hidden) float.href = whatsappUrl(ui("whatsapp.project", { title }));
     setCanonical(`project?p=${encodeURIComponent(project.slug)}`);
     lightbox.pictures = pictures;
     lightbox.title = title;
@@ -324,6 +391,7 @@
           ${fact(ui("project.client"), tr(project.client))}
           ${fact(ui("project.year"), project.year)}
         </dl>
+        ${shareHtml(project, title)}
         ${project.sample ? `<p class="sample-note">${escapeHtml(ui("project.sampleNote"))}</p>` : ""}
       </header>
       <div class="project-gallery">
@@ -338,6 +406,20 @@
           ? `<a class="next-project" href="${projectUrl(next)}"><span>${escapeHtml(ui("project.next"))}</span><strong>${escapeHtml(tr(next.title))} →</strong></a>`
           : ""
       }`;
+  }
+
+  function shareHtml(project, title) {
+    const url = shareUrl(project);
+    const text = ui("share.text", { title, brand: brandTitle() });
+    const first = canNativeShare()
+      ? `<button type="button" class="share-btn" data-share-native>${escapeHtml(ui("share.native"))}</button>`
+      : `<a class="share-btn" href="https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}" target="_blank" rel="noopener">${WHATSAPP_ICON}<span>WhatsApp</span></a>`;
+    return `<div class="share" role="group" aria-label="${escapeHtml(ui("share.label"))}" data-share-url="${escapeHtml(url)}" data-share-title="${escapeHtml(title)}" data-share-text="${escapeHtml(text)}">
+        <span class="share-label">${escapeHtml(ui("share.label"))}</span>
+        ${first}
+        <button type="button" class="share-btn" data-share-copy>${escapeHtml(ui("share.copy"))}</button>
+        <span class="share-status" role="status"></span>
+      </div>`;
   }
 
   /* ---------- Full-screen image viewer (project page) ---------- */
@@ -394,12 +476,15 @@
     if (page === "project") renderProject();
     else if (page === "home") renderHome();
     else document.title = `${ui(`${page}.title`)} — ${brandTitle()}`;
+    watchWhatsappFloat();
   }
 
   function closeMenu() {
     document.body.classList.remove("menu-open");
     $(".menu-toggle")?.setAttribute("aria-expanded", "false");
   }
+
+  let copyStatusTimer = 0;
 
   function bindEvents() {
     document.addEventListener("click", (event) => {
@@ -419,6 +504,24 @@
         setParam("c", state.category === "all" ? null : state.category);
         renderWork();
         $(`[data-filter="${state.category}"]`)?.focus();
+        return;
+      }
+
+      const share = event.target.closest(".share");
+      if (share && event.target.closest("[data-share-native]")) {
+        const { shareTitle, shareText, shareUrl: url } = share.dataset;
+        navigator.share({ title: shareTitle, text: shareText, url }).catch(() => {
+          /* the visitor closed the share sheet */
+        });
+        return;
+      }
+      if (share && event.target.closest("[data-share-copy]")) {
+        const status = $(".share-status", share);
+        copyText(share.dataset.shareUrl).then((ok) => {
+          status.textContent = ui(ok ? "share.copied" : "share.copyFailed");
+          clearTimeout(copyStatusTimer);
+          copyStatusTimer = setTimeout(() => (status.textContent = ""), 2500);
+        });
         return;
       }
 
@@ -479,6 +582,7 @@
     state.category = categories.some((c) => c.slug === requested) ? requested : "all";
 
     bindEvents();
+    createWhatsappFloat();
     render();
   }
 

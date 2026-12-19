@@ -1194,3 +1194,107 @@ html.lightbox-open {
   max-width: 48ch;
   color: var(--muted);
 }
+
+/* ---------- Share row (project page) ---------- */
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.share-label {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 15px/1 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.share-btn:hover {
+  border-color: var(--muted);
+}
+
+.share-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.share-status {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.offscreen {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  opacity: 0;
+}
+
+/* ---------- Floating WhatsApp button (every page) ---------- */
+.wa-float {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  /* WhatsApp green, darkened so the white icon keeps 3:1 contrast */
+  background: #1da851;
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+  transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.wa-float:hover {
+  transform: scale(1.06);
+}
+
+.wa-float:focus-visible {
+  border-radius: 50%;
+}
+
+.wa-float svg {
+  width: 30px;
+  height: 30px;
+}
+
+.wa-float.is-away {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+}
+
+.menu-open .wa-float {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .wa-float {
+    right: 28px;
+    bottom: 28px;
+    width: 60px;
+    height: 60px;
+  }
+}
