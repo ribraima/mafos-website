@@ -39,7 +39,7 @@ window.SITE_CONTENT = {
     "languages": ["en", "sq"],
     "contact": {
       "whatsapp": "355692449276",
-      "email": "",
+      "email": "teaibraima1@gmail.com",
       "phone": "+355 69 244 9276",
       "instagram": "mafos.design"
     }
