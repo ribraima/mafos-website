@@ -95,12 +95,23 @@ function Read-SiteContent($path) {
   return @{ Text = $text; Data = ($text.Substring($start, $end - $start + 1) | ConvertFrom-Json) }
 }
 
+# Link-preview image for WhatsApp and Facebook: a 1200x630 JPEG (they ignore WebP).
+# Wide images fill the frame; tall ones are shown whole on the brand cream.
+function Write-ShareImage($source, [int] $width, [int] $height, $target) {
+  if ($width / $height -ge 1.3) {
+    & $magick $source -resize '1200x630^' -gravity center -extent 1200x630 -strip -quality 82 $target
+  } else {
+    & $magick $source -resize '1200x630' -background '#FFF6DC' -gravity center -extent 1200x630 -strip -quality 82 $target
+  }
+  if ($LASTEXITCODE -ne 0) { Fail "Could not write the link-preview image $target." }
+}
+
 # ---------- Tools ----------
 $magick = Find-Tool 'magick' @("$env:ProgramFiles\ImageMagick-*\magick.exe")
 if (-not $magick) { Fail "ImageMagick is not installed. Install it with:  winget install ImageMagick.ImageMagick" }
 $ffmpeg = Find-Tool 'ffmpeg' @(
-  "$env:LOCALAPPDATAMicrosoftWinGetLinksfmpeg.exe",
-  "$env:LOCALAPPDATAMicrosoftWinGetPackagesGyan.FFmpeg*fmpeg-*infmpeg.exe"
+  "$env:LOCALAPPDATA\Microsoft\WinGet\Links\ffmpeg.exe",
+  "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Gyan.FFmpeg*\ffmpeg-*\bin\ffmpeg.exe"
 )
 $pdftoppm = Find-Tool 'pdftoppm' @(
   "$env:LOCALAPPDATA\Microsoft\WinGet\Links\pdftoppm.exe",
@@ -230,6 +241,8 @@ try {
       $webBytes += (Get-Item $file).Length
       $srcset.Add("images/projects/$slug/$name-$target.webp ${target}w")
     }
+    # The first picture is the cover: it also becomes the link-preview image.
+    if ($pictures.Count -eq 0) { Write-ShareImage $master $width $height (Join-Path $outDir 'share.jpg') }
     $main = $targets | Where-Object { $_ -le 1840 } | Select-Object -Last 1
     $picture = '{ "src": "images/projects/' + $slug + '/' + $name + '-' + $main + '.webp", "srcset": "' + ($srcset -join ', ') + '", "width": ' + $width + ', "height": ' + $height + ' }'
     $pictures.Add($picture)

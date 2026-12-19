@@ -1,13 +1,14 @@
 /*
  * Mafos Design — site script.
  * Plain JavaScript: no build step, no dependencies. Open index.html and it works.
- * All words, projects and categories come from content/content.js.
+ * All words, projects and categories come from content/content.js; the page
+ * markup itself comes from assets/js/render.js (shared with the publish step).
  */
 (() => {
   "use strict";
 
   const LANG_KEY = "mafos:lang";
-  const state = { content: null, lang: "sq", category: "all" };
+  const state = { content: null, lang: "en", category: "all" };
   const lightbox = { pictures: [], index: 0, title: "" };
 
   /* ---------- Content source ----------
@@ -18,6 +19,9 @@
     if (!window.SITE_CONTENT) {
       return Promise.reject(new Error("content/content.js did not load. Check it for a typo (a missing comma or quote)."));
     }
+    if (!window.MafosRender) {
+      return Promise.reject(new Error("assets/js/render.js did not load."));
+    }
     return Promise.resolve(window.SITE_CONTENT);
   }
 
@@ -25,33 +29,40 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-  const escapeHtml = (value) =>
-    String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Phones get the system share sheet; computers get WhatsApp + copy link.
+  const canNativeShare = () => Boolean(navigator.share) && window.matchMedia("(pointer: coarse)").matches;
 
-  // A content field is either a plain value or { sq: ..., en: ... }.
-  function pick(value) {
-    if (value == null || typeof value !== "object" || Array.isArray(value)) return value;
-    return value[state.lang] ?? value[state.content.site.defaultLang];
-  }
-  const tr = (value) => String(pick(value) ?? "");
-
-  // Interface text from content.text, with {placeholders} filled in.
-  function ui(key, vars = {}) {
-    const { text, site } = state.content;
-    const raw = text[state.lang]?.[key] ?? text[site.defaultLang]?.[key] ?? key;
-    return raw.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "");
-  }
+  const { escapeHtml, WHATSAPP_ICON } = window.MafosRender || {};
+  const render$ = window.MafosRender
+    ? window.MafosRender.createRenderer(state, {
+        // The pipeline marks the published copy of content.js; there, every project has its own page.
+        built: Boolean(window.SITE_BUILT),
+        reducedMotion: prefersReducedMotion,
+        nativeShare: canNativeShare,
+      })
+    : null;
+  const { pick, tr, ui, brandTitle, galleryOf, isEmbed, isVideo, projectPath, projectAddress, whatsappUrl, cardHtml, projectHtml } =
+    render$ || {};
 
   const getParam = (name) => new URLSearchParams(location.search).get(name);
 
   // Updates the address bar without reloading. Some browsers refuse this for
   // pages opened straight from disk (file://); the page still works.
+  function setAddress(url) {
+    try {
+      history.replaceState(null, "", url);
+    } catch {
+      /* ignore */
+    }
+  }
+
   function setParam(name, value) {
     try {
       const url = new URL(location.href);
       if (value) url.searchParams.set(name, value);
       else url.searchParams.delete(name);
-      history.replaceState(null, "", url);
+      setAddress(url);
     } catch {
       /* ignore */
     }
@@ -72,50 +83,6 @@
       /* private mode or blocked storage: the choice just isn't remembered */
     }
   }
-
-  const brandTitle = () => `${state.content.site.name} ${state.content.site.descriptor}`.trim();
-  const categoryBySlug = (slug) => state.content.categories.find((c) => c.slug === slug);
-  const projectUrl = (project) => `project.html?p=${encodeURIComponent(project.slug)}`;
-  const galleryOf = (project) => (project.images && project.images.length ? project.images : [project.cover]);
-  const isEmbed = (item) => Boolean(item && item.embed);
-  const isVideo = (item) => Boolean(item && item.video);
-  const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // How wide each image is shown, so the browser can pick the right web copy.
-  const CARD_SIZES = "(max-width: 560px) 50vw, (max-width: 1240px) 33vw, 400px";
-  const GALLERY_SIZES = "(max-width: 1240px) 100vw, 1120px";
-
-  // An image is a plain path (placeholders, hand-added files) or the object that
-  // scripts/add-project.ps1 writes: { src, srcset, width, height }.
-  function imageAttrs(image, sizes) {
-    if (!image || typeof image === "string") return `src="${escapeHtml(image || "")}" width="800" height="1000"`;
-    const srcset = image.srcset ? ` srcset="${escapeHtml(image.srcset)}" sizes="${sizes}"` : "";
-    return `src="${escapeHtml(image.src)}"${srcset} width="${Number(image.width) || 800}" height="${Number(image.height) || 1000}"`;
-  }
-
-  // YouTube and Vimeo links become privacy-friendly player URLs; anything else is ignored.
-  function embedUrl(link) {
-    const youtube = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(link);
-    if (youtube) return `https://www.youtube-nocookie.com/embed/${youtube[1]}`;
-    const vimeo = /vimeo\.com\/(?:video\/)?(\d+)/.exec(link);
-    if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}?dnt=1`;
-    console.warn(`[content] Unsupported video link: ${link}`);
-    return null;
-  }
-
-  function whatsappUrl(message) {
-    return `https://wa.me/${state.content.site.contact.whatsapp}?text=${encodeURIComponent(message)}`;
-  }
-
-  // The clean public address of a project, used for sharing.
-  function shareUrl(project) {
-    const base = state.content.site.url;
-    const path = `project?p=${encodeURIComponent(project.slug)}`;
-    return base ? `${base.replace(/\/$/, "")}/${path}` : location.href;
-  }
-
-  // Phones get the system share sheet; computers get WhatsApp + copy link.
-  const canNativeShare = () => Boolean(navigator.share) && window.matchMedia("(pointer: coarse)").matches;
 
   // Copies straight away while the click still counts as the visitor's action
   // (works everywhere, also from disk). The clipboard API is the backup: some
@@ -138,11 +105,6 @@
     const timeout = new Promise((resolve) => setTimeout(() => resolve(false), 1500));
     return Promise.race([navigator.clipboard.writeText(text).then(() => true, () => false), timeout]);
   }
-
-  const WHATSAPP_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M12 2.6a9.4 9.4 0 0 0-8.1 14.2L2.6 21.4l4.7-1.2A9.4 9.4 0 1 0 12 2.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-    <path fill="currentColor" d="M9.1 7.4c-.2 0-.6.1-.9.4-.3.3-1.1 1-1.1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.4 2.5 1 3 .8 3.5.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4l-2-1c-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.8-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.3c-.2-.6-.5-.5-.7-.5h-.5z"/>
-  </svg>`;
 
   /* ---------- Floating WhatsApp button (every page) ---------- */
   function createWhatsappFloat() {
@@ -259,22 +221,6 @@
       : `<p class="empty">${escapeHtml(ui("work.empty"))}</p>`;
   }
 
-  function cardHtml(project) {
-    const category = categoryBySlug(project.category);
-    const title = tr(project.title);
-    return `
-      <a class="card" href="${projectUrl(project)}">
-        <div class="card-media">
-          <img ${imageAttrs(project.cover, CARD_SIZES)} alt="${escapeHtml(title)}" loading="lazy" decoding="async">
-          ${project.sample ? `<span class="badge">${escapeHtml(ui("work.sample"))}</span>` : ""}
-        </div>
-        <div class="card-body">
-          <h3 class="card-title">${escapeHtml(title)}</h3>
-          <p class="card-meta">${escapeHtml(category ? tr(category.label) : "")}${project.year ? ` · ${project.year}` : ""}</p>
-        </div>
-      </a>`;
-  }
-
   function renderPackages() {
     const section = $("[data-packages-section]");
     if (!section) return;
@@ -311,21 +257,17 @@
       .join("");
   }
 
-  /* ---------- Project page ---------- */
-  function nextProject(current) {
-    const { projects } = state.content;
-    const sameCategory = projects.filter((p) => p.category === current.category);
-    const pool = sameCategory.length > 1 ? sameCategory : projects;
-    if (pool.length < 2) return null;
-    return pool[(pool.indexOf(current) + 1) % pool.length];
-  }
-
-  const fact = (label, value) =>
-    value ? `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>` : "";
+  /* ---------- Project page ----------
+   * Two ways in: project.html?p=<slug> (works anywhere, also from disk) and the
+   * pre-built pages work/<slug> and sq/work/<slug>, which carry data-slug and
+   * data-page-lang on <body> and already contain the project for search engines.
+   * Either way the browser draws it again here, in the visitor's language.
+   */
+  const currentSlug = () => getParam("p") || document.body.dataset.slug;
 
   function renderProject() {
     const root = $("[data-project]");
-    const project = state.content.projects.find((p) => p.slug === getParam("p"));
+    const project = state.content.projects.find((p) => p.slug === currentSlug());
 
     if (!project) {
       setNoindex();
@@ -339,87 +281,16 @@
     }
 
     const title = tr(project.title);
-    const category = categoryBySlug(project.category);
-    const media = galleryOf(project);
-    const pictures = media.filter((item) => !isEmbed(item) && !isVideo(item));
-    const highlights = pick(project.highlights) || [];
-    const next = nextProject(project);
     document.title = `${title} — ${brandTitle()}`;
+    setCanonical(projectAddress(project));
     const float = $(".wa-float");
     if (float && !float.hidden) float.href = whatsappUrl(ui("whatsapp.project", { title }));
-    setCanonical(`project?p=${encodeURIComponent(project.slug)}`);
-    lightbox.pictures = pictures;
+    lightbox.pictures = galleryOf(project).filter((item) => !isEmbed(item) && !isVideo(item));
     lightbox.title = title;
+    root.innerHTML = projectHtml(project);
 
-    let pictureIndex = -1;
-    const mediaHtml = (item, i) => {
-      if (isVideo(item)) {
-        // Short render animations play silently on a loop, like a moving image.
-        const ratio = item.width && item.height ? item.width / item.height : 16 / 9;
-        return `<figure class="clip" style="--ratio: ${ratio.toFixed(4)}">
-          <video src="${escapeHtml(item.video)}"${item.poster ? ` poster="${escapeHtml(item.poster)}"` : ""} width="${Number(item.width) || 1280}" height="${Number(item.height) || 720}" muted loop playsinline controls preload="metadata"${prefersReducedMotion() ? "" : " autoplay"}></video>
-        </figure>`;
-      }
-      if (isEmbed(item)) {
-        // The player loads only after a click, so YouTube or Vimeo receive nothing until the visitor chooses.
-        const src = embedUrl(item.embed);
-        const host = src && src.includes("vimeo") ? "Vimeo" : "YouTube";
-        return src
-          ? `<figure class="embed"><button type="button" class="embed-consent" data-embed-src="${escapeHtml(src)}" data-embed-title="${escapeHtml(title)}">
-              <span class="embed-play" aria-hidden="true">▶</span>
-              <span class="embed-label">${escapeHtml(ui("video.play", { host }))}</span>
-              <span class="embed-note">${escapeHtml(ui("video.note", { host }))}</span>
-            </button></figure>`
-          : "";
-      }
-      pictureIndex += 1;
-      // The ratio lets tall images shrink to fit the screen height instead of filling the width.
-      const ratio = item && item.width && item.height ? item.width / item.height : 0.8;
-      return `<figure><button type="button" class="zoom" data-zoom="${pictureIndex}" style="--ratio: ${ratio.toFixed(4)}" aria-label="${escapeHtml(ui("project.zoom"))}">
-          <img ${imageAttrs(item, GALLERY_SIZES)} alt="${escapeHtml(`${title} — ${pictureIndex + 1}`)}"${i > 0 ? ' loading="lazy"' : ""} decoding="async">
-        </button></figure>`;
-    };
-
-    root.innerHTML = `
-      <a class="back-link" href="index.html?c=${encodeURIComponent(project.category)}#work">← ${escapeHtml(ui("project.back"))}</a>
-      <header class="project-head">
-        <p class="eyebrow">${escapeHtml(category ? tr(category.label) : "")}</p>
-        <h1 class="project-title">${escapeHtml(title)}</h1>
-        ${project.summary ? `<p class="project-summary">${escapeHtml(tr(project.summary))}</p>` : ""}
-        ${highlights.length ? `<ul class="project-highlights">${highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
-        <dl class="project-facts">
-          ${fact(ui("project.client"), tr(project.client))}
-          ${fact(ui("project.year"), project.year)}
-        </dl>
-        ${shareHtml(project, title)}
-        ${project.sample ? `<p class="sample-note">${escapeHtml(ui("project.sampleNote"))}</p>` : ""}
-      </header>
-      <div class="project-gallery">
-        ${media.map(mediaHtml).join("")}
-      </div>
-      <section class="project-cta">
-        <h2>${escapeHtml(ui("project.ctaTitle"))}</h2>
-        <a class="btn btn-dark" href="${whatsappUrl(ui("whatsapp.project", { title }))}" target="_blank" rel="noopener">${escapeHtml(ui("project.ctaButton"))}</a>
-      </section>
-      ${
-        next
-          ? `<a class="next-project" href="${projectUrl(next)}"><span>${escapeHtml(ui("project.next"))}</span><strong>${escapeHtml(tr(next.title))} →</strong></a>`
-          : ""
-      }`;
-  }
-
-  function shareHtml(project, title) {
-    const url = shareUrl(project);
-    const text = ui("share.text", { title, brand: brandTitle() });
-    const first = canNativeShare()
-      ? `<button type="button" class="share-btn" data-share-native>${escapeHtml(ui("share.native"))}</button>`
-      : `<a class="share-btn" href="https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}" target="_blank" rel="noopener">${WHATSAPP_ICON}<span>WhatsApp</span></a>`;
-    return `<div class="share" role="group" aria-label="${escapeHtml(ui("share.label"))}" data-share-url="${escapeHtml(url)}" data-share-title="${escapeHtml(title)}" data-share-text="${escapeHtml(text)}">
-        <span class="share-label">${escapeHtml(ui("share.label"))}</span>
-        ${first}
-        <button type="button" class="share-btn" data-share-copy>${escapeHtml(ui("share.copy"))}</button>
-        <span class="share-status" role="status"></span>
-      </div>`;
+    // On a pre-built page, the address follows the language shown (work/… or sq/work/…).
+    if (document.body.dataset.slug) setAddress(new URL(projectPath(project), document.baseURI));
   }
 
   /* ---------- Full-screen image viewer (project page) ---------- */
@@ -457,16 +328,15 @@
     document.head.append(meta);
   }
 
-  function setCanonical(path) {
-    const base = state.content.site.url;
-    if (!base) return;
+  function setCanonical(url) {
+    if (!state.content.site.url) return;
     let link = $('link[rel="canonical"]');
     if (!link) {
       link = document.createElement("link");
       link.rel = "canonical";
       document.head.append(link);
     }
-    link.href = `${base.replace(/\/$/, "")}/${path}`;
+    link.href = url;
   }
 
   /* ---------- Wiring ---------- */
@@ -509,8 +379,8 @@
 
       const share = event.target.closest(".share");
       if (share && event.target.closest("[data-share-native]")) {
-        const { shareTitle, shareText, shareUrl: url } = share.dataset;
-        navigator.share({ title: shareTitle, text: shareText, url }).catch(() => {
+        const { shareTitle, shareText, shareUrl } = share.dataset;
+        navigator.share({ title: shareTitle, text: shareText, url: shareUrl }).catch(() => {
           /* the visitor closed the share sheet */
         });
         return;
@@ -576,7 +446,19 @@
     checkContent(content);
 
     const { site, categories } = content;
-    state.lang = [getParam("lang"), readSavedLang()].find((code) => site.languages.includes(code)) || site.defaultLang;
+    // Address (?lang=) first, then the visitor's earlier choice, then the page's own language.
+    state.lang =
+      [getParam("lang"), readSavedLang(), document.body.dataset.pageLang].find((code) => site.languages.includes(code)) ||
+      site.defaultLang;
+
+    // On the published site, old project.html?p=… links move to the project's own page.
+    if (window.SITE_BUILT && document.body.dataset.page === "project" && !document.body.dataset.slug) {
+      const project = content.projects.find((p) => p.slug === getParam("p"));
+      if (project) {
+        location.replace(new URL(projectPath(project), document.baseURI));
+        return;
+      }
+    }
 
     const requested = getParam("c");
     state.category = categories.some((c) => c.slug === requested) ? requested : "all";
@@ -591,6 +473,6 @@
     .catch((error) => {
       console.error(error);
       const target = $("[data-grid]") || $("[data-project]");
-      if (target) target.innerHTML = `<p class="empty">${escapeHtml(error.message)}</p>`;
+      if (target) target.innerHTML = `<p class="empty">${String(error.message).replace(/</g, "&lt;")}</p>`;
     });
 })();

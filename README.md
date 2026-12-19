@@ -15,16 +15,18 @@ Brand rules (logo, colours, fonts, components) live in the Mafos Design brandboo
 
 ```
 index.html              Home: hero, work grid with category filters, packages, about, contact
-project.html            One project: project.html?p=<project-slug>
+project.html            One project: project.html?p=<project-slug> (template for the pre-built pages)
 content/content.js      ALL content: edit this file
 assets/css/style.css    Styles; brand colours and fonts are tokens at the top
-assets/js/app.js        Rendering, language switch, filters
+assets/js/app.js        Language switch, filters, image viewer, sharing
+assets/js/render.js     Page markup, shared by the browser and scripts/build-pages.js
 assets/img/favicon.svg  Browser tab icon
 images/projects/        Put real project images here, one folder per project
 add-project.cmd         Drag a folder of project files onto it to add a project
 publish.cmd             Double-click to publish your changes
 scripts/add-project.ps1 What add-project.cmd runs (web copies + content entry)
 scripts/check-content.js  Checks content before every deploy
+scripts/build-pages.js  Pre-builds every project page on publish (work/<slug>, sq/work/<slug>)
 .github/workflows/      The publishing pipeline (GitHub Actions)
 ```
 
@@ -107,6 +109,7 @@ The site is built so that it needs **no cookie banner**: it sets no cookies, has
 - **`privacy.html`** is the privacy policy in English and Albanian. Update it, and its date, whenever you add a new service (analytics, a contact form, a newsletter).
 - **`404.html`** is shown, with a real 404 status, for any address that does not exist.
 - **`_headers`** sets the security headers on Cloudflare, including a Content-Security-Policy that blocks scripts from anywhere but this site. If you ever add an outside service, it must be allowed there too. The hash in it belongs to the one-line script at the top of `404.html`: if you change that line, recompute the hash.
+- **Every project has its own page**, built on every publish by `scripts/build-pages.js`: `mafos.pages.dev/work/<slug>` in English and `/sq/work/<slug>` in Albanian. Each has its own title, description and link-preview image, and the project is already in the HTML, so Google, WhatsApp and Facebook see it without running JavaScript. The preview image is `images/projects/<slug>/share.jpg` (1200×630 JPEG), which `add-project.cmd` makes from the cover; without it the general `assets/img/og.jpg` is used. Old `project.html?p=<slug>` links move to the new address by themselves. Opened from this computer, the site still uses `project.html?p=<slug>`, because the pre-built pages only exist online.
 - **`robots.txt`** and a **sitemap** (built on every publish by `scripts/build-sitemap.js` from `site.url` in `content.js`) help search engines find every project.
 - **Contact channels left empty** in `site.contact` are hidden everywhere. The email is empty until you have a real address you control.
 
@@ -136,7 +139,7 @@ Don't do any of this until the trigger happens.
 | When this happens | Do this | What changes |
 | --- | --- | --- |
 | Non-technical teammates need to add projects | Move content into `content.json` and add [Decap CMS](https://decapcms.org) (free, gives an admin page at `/admin`) | `loadContent()` fetches the JSON; nothing else |
-| You want each project to rank on Google | Pre-render the pages from the same content with Astro or Eleventy | Same content and CSS; pages become static HTML |
+| The home page also needs to rank, or there are 100+ projects | Move the pre-building to Astro or Eleventy | Same content and CSS; `render.js` becomes components |
 | You want a contact form | Netlify Forms or Formspree | One `<form>` in `index.html` |
 | The repository passes ~1 GB of images (roughly 500+ projects) | Move `images/projects/` to Cloudflare R2 (10 GB free) and have `add-project.ps1` upload there | Image paths only |
 | A third language (e.g. Italian for diaspora clients) | Add `"it"` to `site.languages`, an `"it"` block in `text`, and `"it"` keys on project fields | Content only |
