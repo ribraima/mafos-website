@@ -35,7 +35,8 @@ jobs:
       - name: Collect the site files
         run: |
           mkdir _site
-          cp -r index.html project.html assets content images _site/
+          cp -r index.html project.html privacy.html 404.html robots.txt _headers assets content images _site/
+          node scripts/build-sitemap.js _site/sitemap.xml
 
       - name: Configure Pages
         uses: actions/configure-pages@v6

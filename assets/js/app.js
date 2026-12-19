@@ -132,12 +132,22 @@
     $$("[data-brand-sub]").forEach((el) => (el.textContent = site.descriptor));
     $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 
+    // A contact channel left empty in content.js is hidden everywhere instead of linking nowhere.
     const links = {
-      whatsapp: whatsappUrl(ui("whatsapp.general", { brand: site.name })),
-      email: `mailto:${site.contact.email}`,
-      instagram: `https://instagram.com/${site.contact.instagram}`,
+      whatsapp: site.contact.whatsapp && whatsappUrl(ui("whatsapp.general", { brand: site.name })),
+      email: site.contact.email && `mailto:${site.contact.email}`,
+      instagram: site.contact.instagram && `https://instagram.com/${site.contact.instagram}`,
     };
-    $$("[data-link]").forEach((el) => (el.href = links[el.dataset.link]));
+    $$("[data-link]").forEach((el) => {
+      const href = links[el.dataset.link];
+      el.hidden = !href;
+      if (href) el.href = href;
+    });
+    $$("[data-contact-value]").forEach((el) => (el.textContent = site.contact[el.dataset.contactValue] || "—"));
+
+    // Long bilingual pages (privacy) carry both languages; show the one in use.
+    $$("[data-lang-block]").forEach((el) => (el.hidden = el.dataset.langBlock !== state.lang));
+    $$("[data-if]").forEach((el) => (el.hidden = !site.contact[el.dataset.if]));
 
     $$("[data-contact-meta]").forEach((el) => {
       el.textContent = [site.contact.email, site.contact.phone, ui("contact.city")].filter(Boolean).join("  ·  ");
@@ -253,6 +263,7 @@
     const project = state.content.projects.find((p) => p.slug === getParam("p"));
 
     if (!project) {
+      setNoindex();
       document.title = `${ui("project.notFound")} — ${brandTitle()}`;
       root.innerHTML = `
         <div class="not-found">
@@ -269,6 +280,7 @@
     const highlights = pick(project.highlights) || [];
     const next = nextProject(project);
     document.title = `${title} — ${brandTitle()}`;
+    setCanonical(`project?p=${encodeURIComponent(project.slug)}`);
     lightbox.pictures = pictures;
     lightbox.title = title;
 
@@ -282,9 +294,15 @@
         </figure>`;
       }
       if (isEmbed(item)) {
+        // The player loads only after a click, so YouTube or Vimeo receive nothing until the visitor chooses.
         const src = embedUrl(item.embed);
+        const host = src && src.includes("vimeo") ? "Vimeo" : "YouTube";
         return src
-          ? `<figure class="embed"><iframe src="${escapeHtml(src)}" title="${escapeHtml(title)}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></figure>`
+          ? `<figure class="embed"><button type="button" class="embed-consent" data-embed-src="${escapeHtml(src)}" data-embed-title="${escapeHtml(title)}">
+              <span class="embed-play" aria-hidden="true">▶</span>
+              <span class="embed-label">${escapeHtml(ui("video.play", { host }))}</span>
+              <span class="embed-note">${escapeHtml(ui("video.note", { host }))}</span>
+            </button></figure>`
           : "";
       }
       pictureIndex += 1;
@@ -348,11 +366,34 @@
     dialog.showModal();
   }
 
+  /* ---------- Search engines ---------- */
+  function setNoindex() {
+    if ($('meta[name="robots"]')) return;
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex";
+    document.head.append(meta);
+  }
+
+  function setCanonical(path) {
+    const base = state.content.site.url;
+    if (!base) return;
+    let link = $('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.append(link);
+    }
+    link.href = `${base.replace(/\/$/, "")}/${path}`;
+  }
+
   /* ---------- Wiring ---------- */
   function render() {
     renderShared();
-    if (document.body.dataset.page === "project") renderProject();
-    else renderHome();
+    const page = document.body.dataset.page;
+    if (page === "project") renderProject();
+    else if (page === "home") renderHome();
+    else document.title = `${ui(`${page}.title`)} — ${brandTitle()}`;
   }
 
   function closeMenu() {
@@ -378,6 +419,17 @@
         setParam("c", state.category === "all" ? null : state.category);
         renderWork();
         $(`[data-filter="${state.category}"]`)?.focus();
+        return;
+      }
+
+      const consent = event.target.closest("[data-embed-src]");
+      if (consent) {
+        const frame = document.createElement("iframe");
+        frame.src = `${consent.dataset.embedSrc}${consent.dataset.embedSrc.includes("?") ? "&" : "?"}autoplay=1`;
+        frame.title = consent.dataset.embedTitle;
+        frame.allow = "autoplay; fullscreen; picture-in-picture";
+        frame.allowFullscreen = true;
+        consent.replaceWith(frame);
         return;
       }
 

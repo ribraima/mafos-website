@@ -34,11 +34,12 @@ window.SITE_CONTENT = {
   "site": {
     "name": "Mafos",
     "descriptor": "Design",
+    "url": "https://mafos.pages.dev",
     "defaultLang": "en",
     "languages": ["en", "sq"],
     "contact": {
       "whatsapp": "355692449276",
-      "email": "hello@mafos.al",
+      "email": "",
       "phone": "+355 69 244 9276",
       "instagram": "mafos.design"
     }
@@ -243,6 +244,14 @@ window.SITE_CONTENT = {
       "lightbox.prev": "Imazhi i mëparshëm",
       "lightbox.next": "Imazhi tjetër",
       "footer.rights": "Të gjitha të drejtat e rezervuara.",
+      "footer.privacy": "Privatësia",
+      "privacy.title": "Politika e privatësisë",
+      "notfound.title": "Faqja nuk u gjet",
+      "notfound.heading": "Kjo faqe nuk ekziston.",
+      "notfound.text": "Ndoshta lidhja është e vjetër ose ka një gabim shkrimi. Punët tona janë një klik larg.",
+      "notfound.home": "Shko te faqja kryesore",
+      "video.play": "Luaj videon në {host}",
+      "video.note": "Videoja ngarkohet nga {host} vetëm pasi klikon. {host} mund të vendosë cookies dhe të marrë adresën tënde IP.",
       "whatsapp.general": "Përshëndetje {brand}! Kam një projekt dhe do të doja të flisnim.",
       "whatsapp.project": "Përshëndetje! Pashë projektin \"{title}\" në faqen tuaj dhe do të doja diçka të ngjashme.",
       "whatsapp.package": "Përshëndetje! Më intereson paketa \"{name}\". Mund të më tregoni më shumë?"
@@ -289,6 +298,14 @@ window.SITE_CONTENT = {
       "lightbox.prev": "Previous image",
       "lightbox.next": "Next image",
       "footer.rights": "All rights reserved.",
+      "footer.privacy": "Privacy",
+      "privacy.title": "Privacy policy",
+      "notfound.title": "Page not found",
+      "notfound.heading": "This page doesn't exist.",
+      "notfound.text": "The link may be old or mistyped. Our work is one click away.",
+      "notfound.home": "Go to the home page",
+      "video.play": "Play the video on {host}",
+      "video.note": "The video loads from {host} only after you click. {host} may set cookies and receive your IP address.",
       "whatsapp.general": "Hi {brand}! I have a project and would love to talk.",
       "whatsapp.project": "Hi! I saw the \"{title}\" project on your website and I'd like something similar.",
       "whatsapp.package": "Hi! I'm interested in the \"{name}\" package. Could you tell me more?"
