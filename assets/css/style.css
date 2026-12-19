@@ -574,8 +574,9 @@ figure {
 .package-price {
   margin-top: auto;
   padding-top: 12px;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .package .btn {

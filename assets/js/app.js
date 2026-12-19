@@ -216,7 +216,7 @@
           <h3>${escapeHtml(name)}</h3>
           <p class="package-for">${escapeHtml(tr(pkg.for))}</p>
           <ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
-          <p class="package-price">${escapeHtml(tr(pkg.price))}</p>
+          <p class="package-price">${escapeHtml(ui("packages.price"))}</p>
           <a class="btn ${pkg.highlight ? "btn-light" : "btn-primary"}" href="${whatsappUrl(ui("whatsapp.package", { name }))}" target="_blank" rel="noopener">${escapeHtml(ui("packages.cta"))}</a>
         </article>`;
       })

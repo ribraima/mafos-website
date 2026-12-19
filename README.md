@@ -90,7 +90,7 @@ Add a block to `"categories"` with a `slug`, a `label` and a `description`. A ca
 - [ ] Confirm the name. The logo says **MAFOS**; change `site.name` if that is wrong.
 - [ ] Real WhatsApp number (country code, no `+` or spaces), email and Instagram in `site.contact`.
 - [x] Replace the sample projects with real work.
-- [ ] Check the package prices in `"packages"`. Delete the whole list to hide the section.
+- [x] Packages show "Contact us for pricing" instead of prices (text: `packages.price` in `content.js`). Delete the whole `"packages"` list to hide the section.
 - [ ] Check the city ("Tiranë / Tirana") in `text`.
 - [ ] Optional: the header wordmark is typeset in Archivo Expanded to match the logo. To use the real logo file, export it as SVG into `assets/img/` and swap the `.brand` contents in both HTML files for an `<img>`.
 

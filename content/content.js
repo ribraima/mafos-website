@@ -171,8 +171,7 @@ window.SITE_CONTENT = {
       "includes": {
         "sq": ["Logo, ngjyra dhe fonte", "20 foto profesionale", "Instagram dhe Google Maps gati"],
         "en": ["Logo, colours and fonts", "20 professional photos", "Instagram and Google Maps set up"]
-      },
-      "price": { "sq": "nga €450", "en": "from €450" }
+      }
     },
     {
       "name": { "sq": "Paketa Mujore", "en": "Monthly Package" },
@@ -181,7 +180,6 @@ window.SITE_CONTENT = {
         "sq": ["Një seancë fotografike në muaj", "12 postime të dizajnuara", "Stories çdo javë"],
         "en": ["One photo shoot a month", "12 designed posts", "Stories every week"]
       },
-      "price": { "sq": "nga €250 / muaj", "en": "from €250 / month" },
       "highlight": true
     },
     {
@@ -190,8 +188,7 @@ window.SITE_CONTENT = {
       "includes": {
         "sq": ["Plan stilimi me listë blerjesh", "25 foto të përpunuara për njoftimin"],
         "en": ["Styling plan with a shopping list", "25 edited listing photos"]
-      },
-      "price": { "sq": "nga €250 / apartament", "en": "from €250 / unit" }
+      }
     },
     {
       "name": { "sq": "Projekt Interieri", "en": "Interior Project" },
@@ -199,8 +196,7 @@ window.SITE_CONTENT = {
       "includes": {
         "sq": ["Plan i hapësirës", "Renderime 3D", "Listë materialesh"],
         "en": ["Space layout", "3D renders", "Materials list"]
-      },
-      "price": { "sq": "nga €10 / m²", "en": "from €10 / m²" }
+      }
     }
   ],
 
@@ -224,7 +220,8 @@ window.SITE_CONTENT = {
       "work.empty": "Së shpejti — po përgatisim projekte të reja.",
       "work.sample": "Shembull",
       "packages.title": "Paketat",
-      "packages.text": "Çmime të qarta që në fillim. Çdo paketë përshtatet me nevojat e tua.",
+      "packages.text": "Çdo paketë përshtatet me projektin tënd. Na kontakto dhe të dërgojmë një ofertë.",
+      "packages.price": "Na kontakto për çmimin",
       "packages.highlight": "Rekomandohet",
       "packages.cta": "Pyet për këtë paketë",
       "about.title": "Rreth nesh",
@@ -269,7 +266,8 @@ window.SITE_CONTENT = {
       "work.empty": "Coming soon — new projects are on their way.",
       "work.sample": "Sample",
       "packages.title": "Packages",
-      "packages.text": "Clear prices from the start. Every package adapts to what you need.",
+      "packages.text": "Every package is shaped around your project. Get in touch and we will send you a quote.",
+      "packages.price": "Contact us for pricing",
       "packages.highlight": "Recommended",
       "packages.cta": "Ask about this package",
       "about.title": "About us",
