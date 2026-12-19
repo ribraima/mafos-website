@@ -33,6 +33,8 @@ try {
 $Widths = 800, 1600, 2400
 $Quality = 80
 $ImageTypes = '.jpg', '.jpeg', '.png', '.tif', '.tiff', '.psd', '.heic', '.heif', '.webp', '.avif', '.bmp', '.gif'
+$VideoTypes = '.mp4', '.mov', '.m4v', '.webm'
+$MaxVideoBytes = 20MB
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 
 function Fail($message) {
@@ -96,6 +98,10 @@ function Read-SiteContent($path) {
 # ---------- Tools ----------
 $magick = Find-Tool 'magick' @("$env:ProgramFiles\ImageMagick-*\magick.exe")
 if (-not $magick) { Fail "ImageMagick is not installed. Install it with:  winget install ImageMagick.ImageMagick" }
+$ffmpeg = Find-Tool 'ffmpeg' @(
+  "$env:LOCALAPPDATAMicrosoftWinGetLinksfmpeg.exe",
+  "$env:LOCALAPPDATAMicrosoftWinGetPackagesGyan.FFmpeg*fmpeg-*infmpeg.exe"
+)
 $pdftoppm = Find-Tool 'pdftoppm' @(
   "$env:LOCALAPPDATA\Microsoft\WinGet\Links\pdftoppm.exe",
   "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\oschwartz10612.Poppler*\poppler-*\Library\bin\pdftoppm.exe"
@@ -118,9 +124,9 @@ if (-not $Source) { $Source = Ask 'Folder with the project files' -Required }
 $Source = $Source.Trim().Trim('"')
 if (-not (Test-Path $Source -PathType Container)) { Fail "Folder not found: $Source" }
 
-$files = @(Get-ChildItem -LiteralPath $Source -File | Where-Object { ($ImageTypes + '.pdf') -contains $_.Extension.ToLowerInvariant() } |
+$files = @(Get-ChildItem -LiteralPath $Source -File | Where-Object { ($ImageTypes + $VideoTypes + '.pdf') -contains $_.Extension.ToLowerInvariant() } |
   Sort-Object { if ($_.BaseName -ieq 'cover') { '' } else { Get-NaturalKey $_.Name } })
-if ($files.Count -eq 0) { Fail "No images or PDFs in $Source. Supported: JPG, PNG, TIFF, PSD, HEIC, WebP, AVIF, PDF." }
+if ($files.Count -eq 0) { Fail "No images or PDFs in $Source. Supported: JPG, PNG, TIFF, PSD, HEIC, WebP, AVIF, PDF, MP4, MOV, WebM." }
 $originalBytes = ($files | Measure-Object Length -Sum).Sum
 Write-Host ("Found {0} file(s), {1:N1} MB in total:" -f $files.Count, ($originalBytes / 1MB))
 $files | ForEach-Object { Write-Host ("  {0}  ({1:N1} MB)" -f $_.Name, ($_.Length / 1MB)) }
@@ -178,12 +184,33 @@ try {
   }
 
   $pictures = New-Object System.Collections.Generic.List[string]
+  $media = New-Object System.Collections.Generic.List[string]
   $webBytes = 0
   $number = 0
   foreach ($sourcePath in $sources) {
     $number++
     $name = '{0:D2}' -f $number
     Write-Host ("Making web copies {0}/{1}: {2}" -f $number, $sources.Count, (Split-Path $sourcePath -Leaf))
+
+    # Short videos (render animations, walkthroughs) are re-encoded for the web and get a still poster.
+    if ($VideoTypes -contains [IO.Path]::GetExtension($sourcePath).ToLowerInvariant()) {
+      if (-not $ffmpeg) { Fail "To use videos, install FFmpeg:  winget install Gyan.FFmpeg" }
+      $videoFile = Join-Path $outDir "$name.mp4"
+      & $ffmpeg -v error -y -i $sourcePath -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -vf "scale='min(1280,iw)':-2" -movflags +faststart -c:a aac -b:a 96k $videoFile
+      if ($LASTEXITCODE -ne 0) { Fail "FFmpeg could not convert $(Split-Path $sourcePath -Leaf)." }
+      if ((Get-Item $videoFile).Length -gt $MaxVideoBytes) {
+        Fail "$(Split-Path $sourcePath -Leaf) is still over 20 MB after compressing. Put long videos on YouTube or Vimeo and use the video link question instead."
+      }
+      $posterPng = Join-Path $work "$name-poster.png"
+      & $ffmpeg -v error -y -ss 1 -i $videoFile -frames:v 1 $posterPng
+      if (-not (Test-Path $posterPng)) { & $ffmpeg -v error -y -i $videoFile -frames:v 1 $posterPng }
+      $posterFile = Join-Path $outDir "$name-poster.webp"
+      & $magick $posterPng -quality $Quality $posterFile
+      $size = (& $magick identify -format '%w %h' $posterFile).Split(' ')
+      $webBytes += (Get-Item $videoFile).Length + (Get-Item $posterFile).Length
+      $media.Add('{ "video": "images/projects/' + $slug + '/' + $name + '.mp4", "poster": "images/projects/' + $slug + '/' + $name + '-poster.webp", "width": ' + $size[0] + ', "height": ' + $size[1] + ' }')
+      continue
+    }
 
     # One cleaned master per image: upright, sRGB, no metadata (camera, GPS), at most 2400 px wide.
     $master = Join-Path $work "$name.miff"
@@ -204,8 +231,11 @@ try {
       $srcset.Add("images/projects/$slug/$name-$target.webp ${target}w")
     }
     $main = $targets | Where-Object { $_ -le 1840 } | Select-Object -Last 1
-    $pictures.Add(('{ "src": "images/projects/' + $slug + '/' + $name + '-' + $main + '.webp", "srcset": "' + ($srcset -join ', ') + '", "width": ' + $width + ', "height": ' + $height + ' }'))
+    $picture = '{ "src": "images/projects/' + $slug + '/' + $name + '-' + $main + '.webp", "srcset": "' + ($srcset -join ', ') + '", "width": ' + $width + ', "height": ' + $height + ' }'
+    $pictures.Add($picture)
+    $media.Add($picture)
   }
+  if ($pictures.Count -eq 0) { Fail "A project needs at least one image for its cover." }
 }
 finally {
   Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
@@ -222,7 +252,7 @@ if ($SummaryEn) { $lines.Add('      "summary": ' + (ConvertTo-JsonText @{ en = $
 if ($Client) { $lines.Add('      "client": ' + (ConvertTo-JsonString $Client) + ',') }
 $lines.Add('      "year": ' + [int]$yearAnswer + ',')
 $lines.Add('      "cover": ' + $pictures[0] + ',')
-$media = @($pictures)
+$media = @($media)
 if ($Video) { $media += '{ "embed": ' + (ConvertTo-JsonString $Video) + ' }' }
 $lines.Add('      "images": [')
 for ($i = 0; $i -lt $media.Count; $i++) { $lines.Add('        ' + $media[$i] + $(if ($i -lt $media.Count - 1) { ',' } else { '' })) }
@@ -244,7 +274,7 @@ try {
 [IO.File]::WriteAllText($contentPath, $newText, $Utf8)
 
 Write-Host ""
-Write-Host ("Added ""{0}"" ({1}) with {2} image(s)." -f $TitleEn, $picked.label.en, $pictures.Count) -ForegroundColor Green
+Write-Host ("Added ""{0}"" ({1}) with {2} image(s) and {3} video(s)." -f $TitleEn, $picked.label.en, $pictures.Count, ($media.Count - $pictures.Count)) -ForegroundColor Green
 Write-Host ("Originals: {0:N1} MB  ->  web copies: {1:N1} MB" -f ($originalBytes / 1MB), ($webBytes / 1MB))
 Write-Host "Web copies: images\projects\$slug"
 Write-Host ""

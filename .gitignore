@@ -11,3 +11,6 @@ originals/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Raw project material (zips, PDFs, full-size exports). add-project.cmd publishes web copies instead.
+data/

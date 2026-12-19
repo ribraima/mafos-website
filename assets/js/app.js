@@ -78,6 +78,8 @@
   const projectUrl = (project) => `project.html?p=${encodeURIComponent(project.slug)}`;
   const galleryOf = (project) => (project.images && project.images.length ? project.images : [project.cover]);
   const isEmbed = (item) => Boolean(item && item.embed);
+  const isVideo = (item) => Boolean(item && item.video);
+  const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // How wide each image is shown, so the browser can pick the right web copy.
   const CARD_SIZES = "(max-width: 560px) 50vw, (max-width: 1240px) 33vw, 400px";
@@ -263,7 +265,8 @@
     const title = tr(project.title);
     const category = categoryBySlug(project.category);
     const media = galleryOf(project);
-    const pictures = media.filter((item) => !isEmbed(item));
+    const pictures = media.filter((item) => !isEmbed(item) && !isVideo(item));
+    const highlights = pick(project.highlights) || [];
     const next = nextProject(project);
     document.title = `${title} — ${brandTitle()}`;
     lightbox.pictures = pictures;
@@ -271,6 +274,13 @@
 
     let pictureIndex = -1;
     const mediaHtml = (item, i) => {
+      if (isVideo(item)) {
+        // Short render animations play silently on a loop, like a moving image.
+        const ratio = item.width && item.height ? item.width / item.height : 16 / 9;
+        return `<figure class="clip" style="--ratio: ${ratio.toFixed(4)}">
+          <video src="${escapeHtml(item.video)}"${item.poster ? ` poster="${escapeHtml(item.poster)}"` : ""} width="${Number(item.width) || 1280}" height="${Number(item.height) || 720}" muted loop playsinline controls preload="metadata"${prefersReducedMotion() ? "" : " autoplay"}></video>
+        </figure>`;
+      }
       if (isEmbed(item)) {
         const src = embedUrl(item.embed);
         return src
@@ -291,6 +301,7 @@
         <p class="eyebrow">${escapeHtml(category ? tr(category.label) : "")}</p>
         <h1 class="project-title">${escapeHtml(title)}</h1>
         ${project.summary ? `<p class="project-summary">${escapeHtml(tr(project.summary))}</p>` : ""}
+        ${highlights.length ? `<ul class="project-highlights">${highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
         <dl class="project-facts">
           ${fact(ui("project.client"), tr(project.client))}
           ${fact(ui("project.year"), project.year)}

@@ -56,6 +56,7 @@ const fileExists = (relativePath) => fs.existsSync(path.join(root, relativePath)
 function imageFiles(image) {
   if (!image || image.embed) return [];
   if (typeof image === "string") return [image];
+  if (image.video) return [image.video, image.poster].filter(Boolean);
   const files = new Set([image.src]);
   String(image.srcset || "")
     .split(",")

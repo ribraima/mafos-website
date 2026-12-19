@@ -64,10 +64,104 @@ window.SITE_CONTENT = {
       "slug": "interior",
       "label": { "sq": "Interier", "en": "Interiors" },
       "description": { "sq": "Plane, renderime 3D dhe rifreskime për shtëpi dhe lokale.", "en": "Layouts, 3D renders and refreshes for homes and venues." }
+    },
+    {
+      "slug": "editorial",
+      "label": { "sq": "Print & Botime", "en": "Print & Editorial" },
+      "description": { "sq": "Kopertina revistash, postera dhe materiale të shtypura.", "en": "Magazine covers, posters and printed matter." }
     }
   ],
 
   "projects": [
+    {
+      "slug": "duplex-5-5-5",
+      "category": "interior",
+      "title": { "en": "Duplex 5×5×5", "sq": "Dupleks 5×5×5" },
+      "summary": { "en": "Interior design for a two-level 5 × 5 × 5 m duplex: floor plans, sections and 3D renders.", "sq": "Dizajn interieri për një dupleks me dy nivele 5 × 5 × 5 m: planimetri, prerje dhe renderime 3D." },
+      "year": 2026,
+      "cover": { "src": "images/projects/duplex-5-5-5/01-1600.webp", "srcset": "images/projects/duplex-5-5-5/01-800.webp 800w, images/projects/duplex-5-5-5/01-1600.webp 1600w, images/projects/duplex-5-5-5/01-2400.webp 2400w", "width": 2400, "height": 2400 },
+      "images": [
+        { "src": "images/projects/duplex-5-5-5/01-1600.webp", "srcset": "images/projects/duplex-5-5-5/01-800.webp 800w, images/projects/duplex-5-5-5/01-1600.webp 1600w, images/projects/duplex-5-5-5/01-2400.webp 2400w", "width": 2400, "height": 2400 },
+        { "src": "images/projects/duplex-5-5-5/02-1024.webp", "srcset": "images/projects/duplex-5-5-5/02-800.webp 800w, images/projects/duplex-5-5-5/02-1024.webp 1024w", "width": 1024, "height": 1023 },
+        { "src": "images/projects/duplex-5-5-5/03-1024.webp", "srcset": "images/projects/duplex-5-5-5/03-800.webp 800w, images/projects/duplex-5-5-5/03-1024.webp 1024w", "width": 1024, "height": 1023 },
+        { "src": "images/projects/duplex-5-5-5/04-1024.webp", "srcset": "images/projects/duplex-5-5-5/04-800.webp 800w, images/projects/duplex-5-5-5/04-1024.webp 1024w", "width": 1024, "height": 1023 },
+        { "src": "images/projects/duplex-5-5-5/05-1024.webp", "srcset": "images/projects/duplex-5-5-5/05-800.webp 800w, images/projects/duplex-5-5-5/05-1024.webp 1024w", "width": 1024, "height": 1023 }
+      ]
+    },
+    {
+      "slug": "froid-magazine-cover",
+      "category": "editorial",
+      "title": { "en": "FROID magazine cover", "sq": "Kopertinë reviste FROID" },
+      "summary": { "en": "Front and back cover for issue 001, winter 2026.", "sq": "Kopertina e para dhe e pasme për numrin 001, dimër 2026." },
+      "year": 2026,
+      "cover": { "src": "images/projects/froid-magazine-cover/01-1600.webp", "srcset": "images/projects/froid-magazine-cover/01-800.webp 800w, images/projects/froid-magazine-cover/01-1600.webp 1600w, images/projects/froid-magazine-cover/01-2400.webp 2400w", "width": 2400, "height": 3424 },
+      "images": [
+        { "src": "images/projects/froid-magazine-cover/01-1600.webp", "srcset": "images/projects/froid-magazine-cover/01-800.webp 800w, images/projects/froid-magazine-cover/01-1600.webp 1600w, images/projects/froid-magazine-cover/01-2400.webp 2400w", "width": 2400, "height": 3424 },
+        { "src": "images/projects/froid-magazine-cover/02-1600.webp", "srcset": "images/projects/froid-magazine-cover/02-800.webp 800w, images/projects/froid-magazine-cover/02-1600.webp 1600w, images/projects/froid-magazine-cover/02-2400.webp 2400w", "width": 2400, "height": 3409 },
+        { "src": "images/projects/froid-magazine-cover/03-1600.webp", "srcset": "images/projects/froid-magazine-cover/03-800.webp 800w, images/projects/froid-magazine-cover/03-1600.webp 1600w, images/projects/froid-magazine-cover/03-2400.webp 2400w", "width": 2400, "height": 1658 }
+      ]
+    },
+    {
+      "slug": "custom-tv-console",
+      "category": "interior",
+      "title": { "en": "Custom TV console", "sq": "Komodinë me porosi" },
+      "summary": { "en": "Functional, minimal and in harmony with the rest of the room.", "sq": "Funksionale, minimaliste dhe në harmoni me pjesën tjetër të ambientit." },
+      "highlights": {
+        "en": ["Designed to fit the space", "Recessed pocket handles, nothing sticking out", "3D renders + assembly manual"],
+        "sq": ["Dizajn i përshtatur me hapësirën", "Doreza me xhep, pa elementë të dalë", "Render 3D + manual montimi"]
+      },
+      "year": 2026,
+      "cover": { "src": "images/projects/custom-tv-console/01-1500.webp", "srcset": "images/projects/custom-tv-console/01-800.webp 800w, images/projects/custom-tv-console/01-1500.webp 1500w", "width": 1500, "height": 1125 },
+      "images": [
+        { "src": "images/projects/custom-tv-console/01-1500.webp", "srcset": "images/projects/custom-tv-console/01-800.webp 800w, images/projects/custom-tv-console/01-1500.webp 1500w", "width": 1500, "height": 1125 },
+        { "video": "images/projects/custom-tv-console/02.mp4", "poster": "images/projects/custom-tv-console/02-poster.webp", "width": 768, "height": 576 },
+        { "src": "images/projects/custom-tv-console/03-1500.webp", "srcset": "images/projects/custom-tv-console/03-800.webp 800w, images/projects/custom-tv-console/03-1500.webp 1500w", "width": 1500, "height": 1125 },
+        { "src": "images/projects/custom-tv-console/04-1500.webp", "srcset": "images/projects/custom-tv-console/04-800.webp 800w, images/projects/custom-tv-console/04-1500.webp 1500w", "width": 1500, "height": 1125 },
+        { "src": "images/projects/custom-tv-console/05-1136.webp", "srcset": "images/projects/custom-tv-console/05-800.webp 800w, images/projects/custom-tv-console/05-1136.webp 1136w", "width": 1136, "height": 1600 },
+        { "video": "images/projects/custom-tv-console/06.mp4", "poster": "images/projects/custom-tv-console/06-poster.webp", "width": 576, "height": 576 },
+        { "src": "images/projects/custom-tv-console/07-1165.webp", "srcset": "images/projects/custom-tv-console/07-800.webp 800w, images/projects/custom-tv-console/07-1165.webp 1165w", "width": 1165, "height": 1655 },
+        { "src": "images/projects/custom-tv-console/08-1165.webp", "srcset": "images/projects/custom-tv-console/08-800.webp 800w, images/projects/custom-tv-console/08-1165.webp 1165w", "width": 1165, "height": 1655 },
+        { "src": "images/projects/custom-tv-console/09-1165.webp", "srcset": "images/projects/custom-tv-console/09-800.webp 800w, images/projects/custom-tv-console/09-1165.webp 1165w", "width": 1165, "height": 1655 },
+        { "src": "images/projects/custom-tv-console/10-1165.webp", "srcset": "images/projects/custom-tv-console/10-800.webp 800w, images/projects/custom-tv-console/10-1165.webp 1165w", "width": 1165, "height": 1655 }
+      ]
+    },
+    {
+      "slug": "mafos-magazine-cover",
+      "category": "editorial",
+      "title": { "en": "MAFOS magazine cover", "sq": "Kopertinë reviste MAFOS" },
+      "summary": { "en": "Front and back cover for a pop culture, music and fashion issue.", "sq": "Kopertina e para dhe e pasme për një numër mbi kulturën pop, muzikën dhe modën." },
+      "year": 2026,
+      "cover": { "src": "images/projects/mafos-magazine-cover/01-1600.webp", "srcset": "images/projects/mafos-magazine-cover/01-800.webp 800w, images/projects/mafos-magazine-cover/01-1600.webp 1600w, images/projects/mafos-magazine-cover/01-2400.webp 2400w", "width": 2400, "height": 3424 },
+      "images": [
+        { "src": "images/projects/mafos-magazine-cover/01-1600.webp", "srcset": "images/projects/mafos-magazine-cover/01-800.webp 800w, images/projects/mafos-magazine-cover/01-1600.webp 1600w, images/projects/mafos-magazine-cover/01-2400.webp 2400w", "width": 2400, "height": 3424 },
+        { "src": "images/projects/mafos-magazine-cover/02-1600.webp", "srcset": "images/projects/mafos-magazine-cover/02-800.webp 800w, images/projects/mafos-magazine-cover/02-1600.webp 1600w, images/projects/mafos-magazine-cover/02-2400.webp 2400w", "width": 2400, "height": 3409 },
+        { "src": "images/projects/mafos-magazine-cover/03-1600.webp", "srcset": "images/projects/mafos-magazine-cover/03-800.webp 800w, images/projects/mafos-magazine-cover/03-1600.webp 1600w, images/projects/mafos-magazine-cover/03-2400.webp 2400w", "width": 2400, "height": 1658 }
+      ]
+    },
+    {
+      "slug": "l-shaped-corner-cabinet-remodel",
+      "category": "interior",
+      "title": { "en": "L-shaped corner cabinet remodel", "sq": "Rimodelim dollapi kënd L" },
+      "summary": { "en": "Function first, without leaving design behind.", "sq": "Funksionalitet para së gjithash, por pa e lënë pas dizajnin." },
+      "highlights": {
+        "en": ["Two corner modules joined into a single structure", "Recessed pocket handles, nothing sticking out", "3D renders + an assembly manual prepared in advance"],
+        "sq": ["Bashkim i dy moduleve këndore në një strukturë të vetme", "Doreza me xhep, pa elementë të dalë", "Render 3D + manual montimi i përgatitur paraprakisht"]
+      },
+      "year": 2026,
+      "cover": { "src": "images/projects/l-shaped-corner-cabinet-remodel/01-1500.webp", "srcset": "images/projects/l-shaped-corner-cabinet-remodel/01-800.webp 800w, images/projects/l-shaped-corner-cabinet-remodel/01-1500.webp 1500w", "width": 1500, "height": 1125 },
+      "images": [
+        { "src": "images/projects/l-shaped-corner-cabinet-remodel/01-1500.webp", "srcset": "images/projects/l-shaped-corner-cabinet-remodel/01-800.webp 800w, images/projects/l-shaped-corner-cabinet-remodel/01-1500.webp 1500w", "width": 1500, "height": 1125 },
+        { "video": "images/projects/l-shaped-corner-cabinet-remodel/02.mp4", "poster": "images/projects/l-shaped-corner-cabinet-remodel/02-poster.webp", "width": 768, "height": 576 },
+        { "src": "images/projects/l-shaped-corner-cabinet-remodel/03-1500.webp", "srcset": "images/projects/l-shaped-corner-cabinet-remodel/03-800.webp 800w, images/projects/l-shaped-corner-cabinet-remodel/03-1500.webp 1500w", "width": 1500, "height": 1125 },
+        { "src": "images/projects/l-shaped-corner-cabinet-remodel/04-1500.webp", "srcset": "images/projects/l-shaped-corner-cabinet-remodel/04-800.webp 800w, images/projects/l-shaped-corner-cabinet-remodel/04-1500.webp 1500w", "width": 1500, "height": 1125 },
+        { "src": "images/projects/l-shaped-corner-cabinet-remodel/05-1562.webp", "srcset": "images/projects/l-shaped-corner-cabinet-remodel/05-800.webp 800w, images/projects/l-shaped-corner-cabinet-remodel/05-1562.webp 1562w", "width": 1562, "height": 1600 },
+        { "video": "images/projects/l-shaped-corner-cabinet-remodel/06.mp4", "poster": "images/projects/l-shaped-corner-cabinet-remodel/06-poster.webp", "width": 576, "height": 1024 },
+        { "src": "images/projects/l-shaped-corner-cabinet-remodel/07-1166.webp", "srcset": "images/projects/l-shaped-corner-cabinet-remodel/07-800.webp 800w, images/projects/l-shaped-corner-cabinet-remodel/07-1166.webp 1166w", "width": 1166, "height": 1654 },
+        { "src": "images/projects/l-shaped-corner-cabinet-remodel/08-1166.webp", "srcset": "images/projects/l-shaped-corner-cabinet-remodel/08-800.webp 800w, images/projects/l-shaped-corner-cabinet-remodel/08-1166.webp 1166w", "width": 1166, "height": 1654 },
+        { "src": "images/projects/l-shaped-corner-cabinet-remodel/09-1166.webp", "srcset": "images/projects/l-shaped-corner-cabinet-remodel/09-800.webp 800w, images/projects/l-shaped-corner-cabinet-remodel/09-1166.webp 1166w", "width": 1166, "height": 1654 },
+        { "src": "images/projects/l-shaped-corner-cabinet-remodel/10-1166.webp", "srcset": "images/projects/l-shaped-corner-cabinet-remodel/10-800.webp 800w, images/projects/l-shaped-corner-cabinet-remodel/10-1166.webp 1166w", "width": 1166, "height": 1654 }
+      ]
+    },
     {
       "slug": "identitet-kafene",
       "category": "logos",
